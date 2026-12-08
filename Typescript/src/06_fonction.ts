@@ -12,11 +12,11 @@
 // On déclare le type de chaque paramètre et le type de retour
 // après les parenthèses (ici "number").
 
+    function additionner(a: number, b: number): number {
+        return a + b; // TypeScript vérifie que le retour est bien un number
+    }
 
-    // TypeScript vérifie que le retour est bien un number
-
-
-// 8
+    console.log(additionner(3, 5)); // 8
 // additionner("3", 5); // ERREUR : "3" n'est pas un number
 
 
@@ -26,6 +26,15 @@
 // Le "?" rend un paramètre optionnel. S'il est absent, il vaut
 // "undefined" à l'intérieur de la fonction.
 
+function saluer(prenom: string, titre?: string){
+    if(titre){
+        return `Bonjour ${titre} ${prenom}`;
+    }
+    return `Bonjour ${prenom}`;
+}
+
+console.log(saluer("Benoit"));
+console.log(saluer("Cassoulet", "Lord"));
 
 // ============================================================
 // CAS 3 : Paramètres avec valeur par défaut
@@ -33,9 +42,12 @@
 // Si le paramètre est absent ou undefined, la valeur par défaut
 // est utilisée. Plus besoin du "?" car le défaut couvre le cas.
 
+function puissance(base: number, exposant: number = 2): number {
+    return Math.pow(base, exposant);
+}
 
-//9
-//27
+console.log(puissance(3));//9
+console.log(puissance(3,3));//27
 
 
 // ============================================================
@@ -44,6 +56,11 @@
 // "...nombres" regroupe tous les arguments restants dans un tableau.
 // Le type est "number[]" car on reçoit plusieurs numbers.
 
+function somme(...nombres: number[]): number{
+    return nombres.reduce((total, n) => total+n, 0);
+}
+console.log(somme(1,2,3));
+console.log(somme(10,20,30,40,50));
 
 // ============================================================
 // CAS 5 : Type de retour void
@@ -52,7 +69,12 @@
 // Utilisé pour les fonctions qui ont des effets de bord (console, DOM...).
 
 
+function afficherMessage(message: string): void {
+    console.log(`[INFO] ${message}`);
     // pas de "return valeur" ici
+}
+
+afficherMessage("Démarrage de l'application");
 
 
 // ============================================================
@@ -61,9 +83,31 @@
 // On déclare plusieurs signatures possibles avant l'implémentation.
 // TypeScript choisit la bonne signature selon les arguments reçus.
 
+function formater(valeur: number): string;
+function formater(valeur: string): string;
+
+function formater(valeur: number | string) : string{
+    if (typeof valeur === "number"){
+        return valeur.toFixed(2);
+    }
+    return valeur.trim().toUpperCase();
+}
+
+console.log(formater(3.14159));
+console.log(formater("      hello       "));
 
 // ============================================================
 // CAS 7 : Typage d'une variable de type fonction
 // ============================================================
 // On peut typer une variable pour qu'elle n'accepte QUE des
 // fonctions ayant une signature précise.
+
+let operation: (x: number, y: number) => number;
+
+operation = additionner;
+
+console.log(operation(2,3));
+
+operation = puissance;
+
+console.log(operation(2,3));

@@ -15,15 +15,28 @@
 //   leur type. Le constructeur initialise les propriétés.
 // - On crée une instance avec "new".
 
+class Personne {
 
     //Attributs
-
+    nom: string;
+    age: number;
+    genre: string = 'f';
 
     //Constructeur
-
+    constructor(nom: string, age: number){
+        this.nom=nom;
+        this.age = age;
+    }
 
     //Méthodes spécifiques
     // Un opérateur ternaire prend 3 opérandes : une condition ? résultat si vrai : résultat sinon
+    sePresenter(): string {
+        return `Je m'appelle ${this.nom}, et j'ai ${this.age>38?38:this.age} ans.`
+    }
+}
+
+let vincent = new Personne("Vincent", 50);
+console.log(vincent.sePresenter());
 
 
 // ============================================================
@@ -33,12 +46,18 @@
 // les classes filles et depuis l'extérieur.
 // C'est la visibilité par défaut si on n'écrit rien.
 
+class Voiture {
+    public marque: string;     // explicite
+    modele: string;            // implicite : public aussi
 
-    // explicite
-    // implicite : public aussi
+    constructor(marque: string, modele: string) {
+        this.marque = marque;
+        this.modele = modele;
+    }
+}
 
-
-// accès libre depuis l'extérieur
+const v = new Voiture("Renault", "Clio");
+console.log(v.marque, v.modele); // accès libre depuis l'extérieur
 
 
 // ============================================================
@@ -47,15 +66,27 @@
 // "private" = accessible UNIQUEMENT à l'intérieur de la classe.
 // Pratique pour cacher des détails d'implémentation.
 
+class CompteBancaire {
+    private _solde: number;     // inaccessible depuis l'extérieur
 
-    // inaccessible depuis l'extérieur
-
+    constructor(soldeInitial: number = 0) {
+        this._solde = soldeInitial;
+    }
 
     // Méthode publique pour interagir avec la donnée privée
+    deposer(montant: number): void {
+        this._solde += montant;
+    }
 
+    consulter(): number {
+        return this._solde;
+    }
+}
 
-// 150
-// console.log(compte.solde);    // ❌ ERREUR : 'solde' est private
+const compte = new CompteBancaire(100);
+compte.deposer(50);
+console.log(compte.consulter()); // 150
+// console.log(compte._solde);    // ❌ ERREUR : 'solde' est private
 
 
 // ============================================================
@@ -64,16 +95,24 @@
 // "protected" = accessible dans la classe ET ses sous-classes,
 // mais PAS depuis l'extérieur.
 
+class Animal {
+    protected nom: string;     // visible par les enfants
 
-    // visible par les enfants
+    constructor(nom: string) {
+        this.nom = nom;
+    }
+}
 
-
+class Chien extends Animal {
+    aboyer(): string {
         // accès autorisé à "nom" car protected
+        return `${this.nom} dit : Wouf !`;
+    }
+}
 
-
-// "Rex dit : Wouf !"
+const rex = new Chien("Rex");
+console.log(rex.aboyer()); // "Rex dit : Wouf !"
 //console.log(rex.nom);   // ❌ ERREUR : 'nom' est protected
-
 
 // ============================================================
 // CAS 5 : readonly — propriété en lecture seule
@@ -81,12 +120,21 @@
 // "readonly" interdit la modification APRÈS l'initialisation.
 // Se combine avec public / private / protected.
 
+class Livre {
+    public readonly isbn: string;     // ne peut être modifié après le constructeur
+    titre: string;
 
-    // ne peut être modifié après le constructeur
+    constructor(isbn: string, titre: string) {
+        this.isbn = isbn;
+        this.titre = titre;
+    }
+}
 
-
-// ✅ autorisé
+const l = new Livre("978-2-1234", "TS pour les curieux");
+l.titre = "TS pour tous"; // ✅ autorisé
 // l.isbn = "000";        // ❌ ERREUR : readonly
+console.log(l.isbn);
+
 
 
 // ============================================================
@@ -96,11 +144,23 @@
 // les paramètres du constructeur en ajoutant un modificateur.
 // Cela évite la duplication "déclaration + this.x = x".
 
+class Etudiant{
+    constructor(
+        public nom: string, 
+        public note: number, 
+        public readonly id: number
+    ){}
 
-// "Marc (#42) : 15/20"
-// ✅ public
-// console.log(e.note);    // ❌ private
+    bulletin(): string {
+        return `${this.nom} (#${this.id}) : ${this.note}/20`
+    }
 
+}
+
+const e = new Etudiant("Marc", 15, 42);
+console.log(e.bulletin()); // "Marc (#42) : 15/20"
+console.log(e.nom);        // ✅ public
+// console.log(e.note);    // ❌ private 
 
 // ============================================================
 // CAS 7 : getter / setter
@@ -108,13 +168,31 @@
 // Les "get" et "set" permettent d'exposer une propriété tout
 // en contrôlant la lecture et l'écriture (validation, calcul...).
 
+class Temperature {
+    private _celsius: number = 0;
 
-    // Propriété calculée en lecture seule
+    get celsius(): number {
+        return this._celsius;
+    }
 
+    set celsius(valeur: number){
+        if (valeur < -273.15){
+            throw new Error("En dessous du zéro absolu !");
+        }
+        this._celsius = valeur;
+    }
 
-// utilise le setter
-// 25 (getter)
-// 77
+    get fahrenheit(): number {
+        return  this._celsius * 9/5 + 32;
+    }
+
+}
+
+const t = new Temperature();
+t.celsius = -200; 
+console.log(t.celsius);
+console.log(t.fahrenheit);
+
 
 
 // ============================================================
@@ -122,10 +200,16 @@
 // ============================================================
 // Une propriété ou méthode "static" appartient à la CLASSE.
 // On y accède sans créer d'instance.
+class MathUtil {
+    static readonly PI = 3.14159;
 
+    static carre(x: number): number {
+        return x * x;
+    }
+}
 
-// 3.14159
-// 16
+console.log(MathUtil.PI);          // 3.14159
+console.log(MathUtil.carre(4));    // 16
 
 
 // ============================================================
@@ -134,11 +218,32 @@
 // Une classe "abstract" ne peut PAS être instanciée directement.
 // Les méthodes "abstract" doivent être implémentées par les filles.
 
+abstract class Forme {
+    constructor(
+        public couleur: string
+    ){}
 
-    // contrat à respecter
+    abstract aire(): number; // méthode abstraite à définir par la classe fille (contrat)
 
+    decrire(): string {
+        return `Forme ${this.couleur} d'aire ${this.aire()}`;
+    }
 
-// "Forme bleu d'aire 25"
+}
+
+class Carre extends Forme {
+    constructor(couleur: string, private cote: number){
+        super(couleur);
+    }
+
+    aire(): number {
+        return this.cote*this.cote;
+    }
+}
+
+const c = new Carre("bleu",5);      // "Forme bleu d'aire 25"
+console.log(c.decrire());
+
 // new Forme("rouge");             // ❌ ERREUR : classe abstraite
 
 

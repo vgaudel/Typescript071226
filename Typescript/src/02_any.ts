@@ -14,10 +14,10 @@
 
 // Exemple — declaration sans annotation => inference `any`
 // type inféré : any
+let level;
 
-
-// OK
-// OK aussi
+level = 1;// OK
+level = 'a';// OK aussi
 
 
 //avantage: flexibilité immédiate. Inconvénient : perte
@@ -27,12 +27,16 @@
 // ----------
 // 2) `any` en paramètre de fonction (risque)
 // ----------
-
-
+function render(document: any){
     // TypeScript n'effectue aucune vérification sur `document`.
     // Appeler document.toto() compile sans erreur, mais échouera
     // potentiellement à l'exécution si la propriété n'existe pas.
+    console.log(document);
+}
 
+render(42);
+render("Bonjour");
+render({nom: "Benoit"});
 
 // ----------
 // 3) Alternatives et recommandations
